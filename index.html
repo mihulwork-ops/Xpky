@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0d14">
+<title>FF Esports — Team Manager</title>
+<style>
+:root{--bg:#090c12;--panel:#111722;--panel2:#151e2b;--line:#263244;--text:#eef4fb;--muted:#91a0b4;--cyan:#39d6d0;--gold:#f5b942;--red:#ff647c;--green:#65d69a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#193044 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--cyan);color:#061114;font-weight:800}button.secondary{background:#202b3b;color:var(--text);border:1px solid var(--line)}button.danger{background:#3a2029;color:#ff9cac;border:1px solid #67303e}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}.side{background:#0c111a;border-right:1px solid var(--line);padding:24px 16px;position:sticky;top:0;height:100vh}.brand{font-size:18px;font-weight:900;letter-spacing:.7px;margin:0 0 5px}.brand span{color:var(--cyan)}.tag{font-size:11px;color:var(--muted);letter-spacing:1.5px;margin-bottom:30px}.nav{display:grid;gap:7px}.nav button{background:transparent;color:var(--muted);text-align:left;font-weight:650;border:1px solid transparent}.nav button.active,.nav button:hover{background:#172331;border-color:#2c4756;color:var(--text)}.sidefoot{position:absolute;bottom:20px;color:var(--muted);font-size:11px;line-height:1.6}
+main{padding:28px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2px}.title{font-size:clamp(24px,4vw,34px);font-weight:900;letter-spacing:-1px;margin:3px 0}.sub{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.page{display:none}.page.active{display:block}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}.two{grid-template-columns:1.3fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+.card{background:linear-gradient(145deg,#141d29,#101722);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0;box-shadow:0 8px 24px #0002}.card h3{margin:0 0 12px;font-size:14px}.statlabel{color:var(--muted);font-size:12px}.statnum{font-size:28px;font-weight:900;margin-top:4px}.statnote{font-size:11px;color:var(--muted)}.cyan{color:var(--cyan)}.gold{color:var(--gold)}.muted{color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.pill{font-size:10px;padding:4px 8px;border-radius:20px;background:#1b3440;color:var(--cyan);font-weight:800}.pill.gold{background:#382e1c;color:var(--gold)}
+.list{display:grid;gap:9px}.item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #202b39}.item:last-child{border:0}.item strong{display:block}.item small{color:var(--muted)}
+input,select{background:#0b111a;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;width:100%;min-width:0}label{display:grid;gap:5px;color:var(--muted);font-size:12px}.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.form .wide{grid-column:1/-1}.formactions{display:flex;gap:8px;align-items:end}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:700}td{color:#e0e8f1}.tablewrap{overflow:auto}
+.mapgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.maptile{background:#0d1520;border:1px solid var(--line);padding:14px;border-radius:13px}.maptile b{display:block;font-size:13px}.maptile span{display:block;color:var(--cyan);font-weight:800;margin-top:5px}
+.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.check{display:flex;align-items:center;gap:9px;background:#0e1621;padding:10px;border:1px solid var(--line);border-radius:10px;color:#dce6f0}.check input{width:auto;accent-color:var(--cyan)}
+.bar{height:7px;background:#263244;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),#82f0bd);border-radius:9px}
+.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed #344256;border-radius:12px}
+footer{color:#6f7e91;font-size:11px;text-align:center;margin:28px 0 8px}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{height:auto;position:relative;padding:14px}.tag{margin-bottom:12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px}.sidefoot{display:none}main{padding:17px}.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.mapgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.top{align-items:flex-start;flex-direction:column}.form{grid-template-columns:1fr 1fr}.form .wide{grid-column:1/-1}.checks{grid-template-columns:1fr}.three{grid-template-columns:1fr}.stats{gap:9px}.statnum{font-size:23px}}
+</style></head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand">FF <span>ESPORTS</span></div><div class="tag">TEAM COMMAND CENTER</div>
+  <nav class="nav">
+    <button class="active" data-page="overview">◈ Overview</button>
+    <button data-page="players">♟ Players</button>
+    <button data-page="matches">▤ Match Tracker</button>
+    <button data-page="training">◎ Training</button>
+    <button data-page="strategy">⌖ Map Strategy</button>
+    <button data-page="review">▣ Match Review</button>
+  </nav>
+  <div class="sidefoot">LOCAL TEAM WORKSPACE<br>Data saves on this device.</div>
+</aside>
+<main>
+<header class="top"><div><div class="eyebrow">COMPETITIVE OPERATIONS</div><div class="title" id="pageTitle">Team Overview</div><div class="sub">Track the work. Review the match. Improve together.</div></div>
+<div class="actions"><button class="secondary" id="exportBtn">Export CSV</button><button id="quickMatch">＋ Add Match</button></div></header>
+
+<section class="page active" id="overview">
+<div class="grid stats">
+ <div class="card"><div class="statlabel">MATCHES PLAYED</div><div class="statnum" id="sMatches">0</div><div class="statnote">Recorded matches</div></div>
+ <div class="card"><div class="statlabel">TOTAL KILLS</div><div class="statnum cyan" id="sKills">0</div><div class="statnote">Squad total</div></div>
+ <div class="card"><div class="statlabel">AVG. PLACEMENT</div><div class="statnum gold" id="sPlace">—</div><div class="statnote">Lower is better</div></div>
+ <div class="card"><div class="statlabel">AVG. DAMAGE</div><div class="statnum" id="sDamage">0</div><div class="statnote">Squad damage per match</div></div>
+</div>
+<div class="grid two">
+ <div class="card"><div class="row"><h3>Recent match results</h3><span class="pill">LIVE FROM YOUR LOG</span></div><div id="recentMatches" class="list"><div class="empty">No matches yet. Add your first match.</div></div></div>
+ <div class="card"><h3>Squad readiness</h3><div class="row"><span class="muted">Player slots filled</span><b id="playerCount">0 / 4</b></div><div class="bar" style="margin:9px 0 18px"><i id="playerBar" style="width:0%"></i></div><div class="row"><span class="muted">Training tasks checked today</span><b id="trainingCount">0 / 6</b></div><div class="bar" style="margin:9px 0 18px"><i id="trainingBar" style="width:0%"></i></div><p class="muted" style="font-size:12px">Use the Players and Training tabs to keep the squad record updated.</p></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>Locked drop points</h3><div class="mapgrid">
+<div class="maptile"><b>Bermuda</b><span>Pochinok</span></div><div class="maptile"><b>Purgatory</b><span>Forge</span></div><div class="maptile"><b>Kalahari</b><span>Command Post</span></div><div class="maptile"><b>Nexterra</b><span>Mud Site</span></div><div class="maptile"><b>Solara</b><span>Delta Isle</span></div>
+</div></div>
+</section>
+
+<section class="page" id="players">
+<div class="card"><div class="row"><h3>Squad roster</h3><span class="pill">4 PLAYER SQUAD</span></div>
+<form id="playerForm" class="form">
+<label>Player name<input id="pName" placeholder="e.g. Spydex" required></label>
+<label>In-game role<select id="pRole"><option>IGL / Caller</option><option>Scout</option><option>Entry / Fragger</option><option>Support / Anchor</option></select></label>
+<label>UID (optional)<input id="pUid" placeholder="Player UID"></label>
+<div class="formactions"><button type="submit">Add player</button></div></form>
+<div class="tablewrap"><table><thead><tr><th>PLAYER</th><th>ROLE</th><th>UID</th><th></th></tr></thead><tbody id="playerRows"><tr><td colspan="4" class="muted">No players added yet.</td></tr></tbody></table></div></div>
+<div class="grid two" style="margin-top:14px"><div class="card"><h3>Role responsibilities</h3><div class="list">
+<div class="item"><div><strong>IGL / Caller</strong><small>Zone read, route choice, fight or disengage call.</small></div></div>
+<div class="item"><div><strong>Scout</strong><small>Checks next cover and enemy movement; stays tradeable.</small></div></div>
+<div class="item"><div><strong>Entry / Fragger</strong><small>Starts chosen fights and avoids chasing away from squad.</small></div></div>
+<div class="item"><div><strong>Support / Anchor</strong><small>Utility, rear watch, cover and revive support.</small></div></div></div></div>
+<div class="card"><h3>Team comms standard</h3><p class="muted">Keep callouts short and structured:</p><p><b class="cyan">WHO</b> — enemy count / location</p><p><b class="cyan">WHAT</b> — damage, knock, utility</p><p><b class="cyan">WHERE</b> — next cover / route</p><p><b class="cyan">CALL</b> — push, hold or disengage</p></div></div>
+</section>
+
+<section class="page" id="matches">
+<div class="card"><h3>Record tournament match</h3><form id="matchForm" class="form">
+<label>Map<select id="mMap"><option>Bermuda</option><option>Purgatory</option><option>Kalahari</option><option>Nexterra</option><option>Solara</option></select></label>
+<label>Placement<input id="mPlace" type="number" min="1" max="100" placeholder="e.g. 1" required></label>
+<label>Squad kills<input id="mKills" type="number" min="0" placeholder="e.g. 12" required></label>
+<label>Squad damage<input id="mDamage" type="number" min="0" placeholder="e.g. 2400" required></label>
+<label>Match date<input id="mDate" type="date" required></label>
+<label>Notes<input id="mNotes" placeholder="What went well / wrong?"></label>
+<div class="formactions"><button type="submit">Save match</button></div></form></div>
+<div class="card" style="margin-top:14px"><h3>Match history</h3><div class="tablewrap"><table><thead><tr><th>DATE</th><th>MAP</th><th>PLACE</th><th>KILLS</th><th>DAMAGE</th><th>NOTES</th><th></th></tr></thead><tbody id="matchRows"><tr><td colspan="7" class="muted">No match history yet.</td></tr></tbody></table></div></div>
+</section>
+
+<section class="page" id="training">
+<div class="grid two">
+<div class="card"><h3>Daily practice checklist</h3><p class="muted">Tick tasks when the team completes them. Resets when you press Reset day.</p><div class="checks" id="trainingChecks"></div><div class="actions" style="margin-top:14px"><button class="secondary" id="resetTraining">Reset day</button></div></div>
+<div class="card"><h3>Suggested 60-minute session</h3><div class="list">
+<div class="item"><div><strong>10 min — Warm-up</strong><small>Comfortable movement and aim warm-up.</small></div></div>
+<div class="item"><div><strong>15 min — Aim & control</strong><small>Work on crosshair placement and controlled bursts.</small></div></div>
+<div class="item"><div><strong>15 min — Gloo wall & movement</strong><small>Practice safe placement, repositioning and cover usage.</small></div></div>
+<div class="item"><div><strong>15 min — Squad scrim</strong><small>Play with assigned roles and clear comms.</small></div></div>
+<div class="item"><div><strong>5 min — Review</strong><small>Each player names one strength and one fix.</small></div></div></div></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>Training principles</h3><p class="muted">Practice deliberately, take short breaks, and measure consistency—not just one high-kill game. Avoid changing sensitivity or HUD settings every session; test one change at a time.</p></div>
+</section>
+
+<section class="page" id="strategy">
+<div class="card"><h3>Fixed drop & rotation reference</h3><p class="muted">These are your selected starting drops. Choose route only after checking the live safe zone, enemy drops and available cover.</p><div class="tablewrap"><table><thead><tr><th>MAP</th><th>DROP</th><th>FIRST CALL</th><th>ROTATION REMINDER</th></tr></thead><tbody>
+<tr><td>Bermuda</td><td class="cyan">Pochinok</td><td>Count nearby teams</td><td>Use compounds; avoid late open crossings.</td></tr>
+<tr><td>Purgatory</td><td class="cyan">Forge</td><td>Check eastern approach</td><td>Plan river crossings before moving.</td></tr>
+<tr><td>Kalahari</td><td class="cyan">Command Post</td><td>Secure cover together</td><td>Watch exposed desert lanes and ridges.</td></tr>
+<tr><td>Nexterra</td><td class="cyan">Mud Site</td><td>Scout Rust Town / Zipway</td><td>Keep four players tradeable at crossings.</td></tr>
+<tr><td>Solara</td><td class="cyan">Delta Isle</td><td>Check bridge approaches</td><td>Scout bridge before committing the squad.</td></tr>
+</tbody></table></div></div>
+<div class="grid two" style="margin-top:14px"><div class="card"><h3>Rotation decision checklist</h3><div class="list">
+<div class="item"><strong>1. Zone</strong><small>Where is the safe zone pulling?</small></div><div class="item"><strong>2. Threat</strong><small>Which teams can see or block the route?</small></div><div class="item"><strong>3. Cover</strong><small>What hard cover is available on the way?</small></div><div class="item"><strong>4. Timing</strong><small>Can we rotate before zone pressure?</small></div><div class="item"><strong>5. Fallback</strong><small>What is the second safe option?</small></div></div></div>
+<div class="card"><h3>Fight or disengage</h3><p><span class="pill">FIGHT</span></p><p class="muted">Cover advantage, trade angles, numbers advantage, and enough time before zone pressure.</p><p><span class="pill gold">DISENGAGE</span></p><p class="muted">Squad split, enemy owns stronger cover, zone is closing, or a third party is arriving.</p></div></div>
+</section>
+
+<section class="page" id="review">
+<div class="card"><h3>Post-match review</h3><p class="muted">Use this after every scrim or tournament match. Save notes in the match tracker so your team can spot repeated mistakes.</p>
+<div class="form"><label class="wide">What was our biggest mistake?<input id="rMistake" placeholder="e.g. late rotation / split squad"></label><label class="wide">What did we do well?<input id="rGood" placeholder="e.g. clean comms / good trade"></label><label class="wide">One action for next match<input id="rAction" placeholder="e.g. scout next compound earlier"></label></div>
+<button id="saveReview">Copy review notes</button><p id="reviewStatus" class="muted"></p></div>
+<div class="card" style="margin-top:14px"><h3>Review questions</h3><div class="list">
+<div class="item"><div><strong>Drop phase</strong><small>Did all four players land safely and regroup quickly?</small></div></div>
+<div class="item"><div><strong>Rotation</strong><small>Did we move early enough and use cover?</small></div></div>
+<div class="item"><div><strong>Fight selection</strong><small>Did we take fights with a clear advantage?</small></div></div>
+<div class="item"><div><strong>End game</strong><small>Did we enter the final zone together with utility?</small></div></div></div></div>
+</section>
+<footer>FF ESPORTS TEAM MANAGER • Your records stay in this browser on this device.</footer>
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let players=read('ff_players',[]), matches=read('ff_matches',[]), checks=read('ff_checks',[]);
+const tasks=['Aim warm-up','Close-range practice','Gloo wall placement','Movement & repositioning','Squad communication scrim','Post-match review'];
+function save(){localStorage.setItem('ff_players',JSON.stringify(players));localStorage.setItem('ff_matches',JSON.stringify(matches));localStorage.setItem('ff_checks',JSON.stringify(checks));}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ $('playerRows').innerHTML=players.length?players.map((p,i)=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.role)}</td><td>${esc(p.uid||'—')}</td><td><button class="danger" onclick="removePlayer(${i})">Remove</button></td></tr>`).join(''):'<tr><td colspan="4" class="muted">No players added yet.</td></tr>';
+ $('matchRows').innerHTML=matches.length?matches.slice().reverse().map((m,i)=>`<tr><td>${esc(m.date)}</td><td>${esc(m.map)}</td><td>${m.place}</td><td>${m.kills}</td><td>${m.damage}</td><td>${esc(m.notes||'—')}</td><td><button class="danger" onclick="removeMatch(${matches.length-1-i})">×</button></td></tr>`).join(''):'<tr><td colspan="7" class="muted">No match history yet.</td></tr>';
+ const n=matches.length,k=matches.reduce((a,m)=>a+m.kills,0),d=matches.reduce((a,m)=>a+m.damage,0),pl=matches.reduce((a,m)=>a+m.place,0);
+ $('sMatches').textContent=n;$('sKills').textContent=k;$('sPlace').textContent=n?(pl/n).toFixed(1):'—';$('sDamage').textContent=n?Math.round(d/n):0;
+ $('playerCount').textContent=`${players.length} / 4`;$('playerBar').style.width=Math.min(players.length/4*100,100)+'%';
+ $('trainingCount').textContent=`${checks.length} / ${tasks.length}`;$('trainingBar').style.width=(checks.length/tasks.length*100)+'%';
+ $('recentMatches').innerHTML=matches.length?matches.slice(-4).reverse().map(m=>`<div class="item"><div><strong>${esc(m.map)} · #${m.place}</strong><small>${esc(m.date)} · ${m.kills} kills · ${m.damage} damage</small></div><span class="pill">${m.place===1?'BOOYAH':'RECORDED'}</span></div>`).join(''):'<div class="empty">No matches yet. Add your first match.</div>';
+ $('trainingChecks').innerHTML=tasks.map((t,i)=>`<label class="check"><input type="checkbox" ${checks.includes(i)?'checked':''} onchange="toggleTask(${i},this.checked)"> ${t}</label>`).join('');
+}
+window.removePlayer=i=>{players.splice(i,1);save();render()};window.removeMatch=i=>{matches.splice(i,1);save();render()};window.toggleTask=(i,v)=>{checks=v?[...new Set([...checks,i])]:checks.filter(x=>x!==i);save();render()};
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active');$('pageTitle').textContent=b.textContent.replace(/^[^A-Za-z]+/,'');}));
+$('playerForm').addEventListener('submit',e=>{e.preventDefault();if(players.length>=4){alert('Squad has 4 player slots. Remove or edit a player first.');return}players.push({name:$('pName').value.trim(),role:$('pRole').value,uid:$('pUid').value.trim()});e.target.reset();save();render()});
+$('matchForm').addEventListener('submit',e=>{e.preventDefault();matches.push({map:$('mMap').value,place:+$('mPlace').value,kills:+$('mKills').value,damage:+$('mDamage').value,date:$('mDate').value,notes:$('mNotes').value.trim()});e.target.reset();save();render();});
+$('quickMatch').onclick=()=>{document.querySelector('[data-page="matches"]').click();$('mDate').value=new Date().toISOString().slice(0,10);$('mPlace').focus()};
+$('resetTraining').onclick=()=>{if(confirm('Reset today’s training checklist?')){checks=[];save();render()}};
+$('saveReview').onclick=()=>{const txt=`POST-MATCH REVIEW\nBiggest mistake: ${$('rMistake').value}\nWhat went well: ${$('rGood').value}\nNext-match action: ${$('rAction').value}`;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(txt).then(()=>$('reviewStatus').textContent='Review copied. Paste it into your team notes.').catch(()=>$('reviewStatus').textContent=txt)}else $('reviewStatus').textContent=txt};
+$('exportBtn').onclick=()=>{const rows=[['date','map','placement','kills','damage','notes'],...matches.map(m=>[m.date,m.map,m.place,m.kills,m.damage,m.notes])];const csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ff-match-history.csv';a.click();URL.revokeObjectURL(a.href)};
+render();
+</script></body></html>
